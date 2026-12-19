@@ -12,6 +12,7 @@ Command
 | fetch [\<options>] \<year> | データを取得してDBに保存する         | calmet fetch calendar@group.calendar.google.com 2019 |
 | metrics [\<options>] \<year>                | データのメトリクスを計算して表示する | calmet metrics 2019                                  |
 | report [\<options>] \<year>                 | 記録をビジュアライズしたHTMLを出力する | calmet report 2019                                 |
+| lint \<year>                                | データの問題(イベント名の前後の空白)を検出する | calmet lint 2019                             |
 
 
 ### list
@@ -123,6 +124,22 @@ DBに保存されていない年は比較対象に含まれない。
 #### --output=<path>, -o <path>
 
 出力先のファイルパス。省略時は `calmet-<year>.html`。
+
+
+### lint \<year>
+
+指定年のDBの記録から、イベント名の前後に空白(全角スペース、タブ、改行を含む)があるイベントを検出し、
+開始日時とイベント名をTSVで表示する。空白が分かるようにイベント名は `"` で囲む。最後に検出件数を表示する。
+DBは変更しない。
+
+```
+$ python ./src/calmet.py lint 2019
+2019-01-05T09:00:00+09:00	" 読書"
+2019-02-10T20:00:00+09:00	"勉強 "
+total	2
+```
+
+指定年のデータがDBにない場合はエラーメッセージを表示して終了する。
 
 
 DB
