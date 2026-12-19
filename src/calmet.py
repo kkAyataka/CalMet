@@ -43,6 +43,7 @@ def def_cmd():
     # report
     report = subp.add_parser('report', help='generate HTML report')
     report.add_argument('-o', '--output', type=str, help='output file path (default: calmet-<year>.html)')
+    report.add_argument('-g', '--goal', type=float, default=1.5, help='goal of average hours per day, including weekends and holidays (default: 1.5)')
     report.add_argument('year', type=int, help='target year')
     report.set_defaults(func=report_cmd)
 

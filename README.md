@@ -60,6 +60,9 @@ Wrote calmet-2019.html (... events, ... hours, until 2019-12-31)
 
 Open the generated HTML file in a browser to see charts of the records.
 
+The report shows the achievement against a goal of average study hours per day, counting all days including weekends and holidays.
+The default goal is 1.5 hours. Change it with `--goal` (e.g. `report --goal=2 2019`).
+
 ### 5. Find event names with leading or trailing spaces
 
 ```
