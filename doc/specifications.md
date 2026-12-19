@@ -11,6 +11,7 @@ Command
 | list                                        | カレンダーの一覧を表示する           | calmet list                                          |
 | fetch [\<options>] \<year> | データを取得してDBに保存する         | calmet fetch calendar@group.calendar.google.com 2019 |
 | metrics [\<options>] \<year>                | データのメトリクスを計算して表示する | calmet metrics 2019                                  |
+| report [\<options>] \<year>                 | 記録をビジュアライズしたHTMLを出力する | calmet report 2019                                 |
 
 
 ### list
@@ -95,6 +96,33 @@ CodeceptJS      10.0
 『日経Linux』   56.0
 total   339.5
 ```
+
+
+### report [\<options>] \<year>
+
+指定年のDBの記録から、グラフでビジュアライズしたHTMLレポートを生成する。データはHTMLに埋め込まれるため、出力ファイル単体でブラウザで閲覧できる(外部への通信なし)。
+
+```
+$ python ./src/calmet.py report 2019
+Wrote calmet-2019.html (... events, ... hours, until 2019-12-31)
+```
+
+レポートの内容:
+
+- 合計時間、記録日数、最長連続記録、1日あたりの時間、直近30日の時間
+- マイルストーン(100時間単位の節目、前年の合計、自己ベスト)までの残り時間と必要ペース
+- 過去の年との累積時間の比較
+- 日ごとのカレンダー(ヒートマップ)
+- 月別の時間(前年との比較)
+- イベント名ごとの時間。`『』`で始まる名前は書籍として本棚にも表示する
+- 開始時刻・曜日ごとの時間
+
+集計期間は、当年以降は最後に記録したイベントの日まで、過去の年は12月31日まで。
+DBに保存されていない年は比較対象に含まれない。
+
+#### --output=<path>, -o <path>
+
+出力先のファイルパス。省略時は `calmet-<year>.html`。
 
 
 DB

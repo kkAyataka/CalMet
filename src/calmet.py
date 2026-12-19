@@ -10,6 +10,7 @@ import os.path
 from list_cmd import list_cmd
 from metrics_cmd import metrics_cmd
 from fetch_cmd import fetch_cmd
+from report_cmd import report_cmd
 from googleapiclient.discovery import build
 from google_auth_oauthlib.flow import InstalledAppFlow
 from google.auth.transport.requests import Request
@@ -37,6 +38,12 @@ def def_cmd():
     metrics.add_argument('-t', '--type', choices=['week', 'month', 'year'], type=str, help="week, month or name")
     metrics.add_argument('year', metavar="target year", type=int, help="target year")
     metrics.set_defaults(func=metrics_cmd)
+
+    # report
+    report = subp.add_parser('report', help='generate HTML report')
+    report.add_argument('-o', '--output', type=str, help='output file path (default: calmet-<year>.html)')
+    report.add_argument('year', type=int, help='target year')
+    report.set_defaults(func=report_cmd)
 
     args = p.parse_args()
 

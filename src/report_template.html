@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勉強記録 — CalMet</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f5f2;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.08);
+  --accent: #257de0;
+  --accent-wash: rgba(37,125,224,0.10);
+  --past: #c9c9c9;
+  --past-strong: #8f8f8f;
+  --cat-book: #257de0;
+  --cat-exam: #f47230;
+  --cat-tech: #00b894;
+  --good: #006c10;
+  --h0: #ecebe7; --h1: #b6d5f8; --h2: #6aabf1; --h3: #257de0; --h4: #1757ac; --h5: #0e3d7e;
+  --hero-grad: linear-gradient(135deg, #eaf3fe 0%, #fdf1ea 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255,255,255,0.08);
+    --accent: #338ced;
+    --accent-wash: rgba(51,140,237,0.14);
+    --past: #4a4a4a;
+    --past-strong: #7a7a7a;
+    --cat-book: #338ced;
+    --cat-exam: #e76624;
+    --cat-tech: #00a888;
+    --good: #53c556;
+    --h0: #262626; --h1: #0f4a96; --h2: #1b64be; --h3: #338ced; --h4: #6aabf1; --h5: #b6d5f8;
+    --hero-grad: linear-gradient(135deg, #142235 0%, #2a1b13 100%);
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body {
+  margin: 0; color: var(--ink);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
+  line-height: 1.6; -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1040px; margin: 0 auto; padding: 40px 20px 80px; }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: 0.01em; }
+p { margin: 0; }
+.muted { color: var(--ink-2); }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 24px; margin-top: 20px;
+}
+.card h2 { font-size: 17px; }
+.card .sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+
+/* hero */
+.hero { background: var(--hero-grad); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px 28px; }
+.eyebrow { font-size: 13px; color: var(--ink-2); letter-spacing: 0.08em; }
+.hero-num { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.hero-num .v { font-size: 76px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.hero-num .u { font-size: 22px; font-weight: 600; }
+.hero-lead { margin-top: 14px; font-size: 16px; max-width: 46em; }
+.hero-lead strong { font-weight: 650; }
+.delta-up { color: var(--good); font-weight: 650; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.tile .l { font-size: 12px; color: var(--ink-2); }
+.tile .val { font-size: 26px; font-weight: 650; line-height: 1.25; margin-top: 2px; }
+.tile .val small { font-size: 14px; font-weight: 600; margin-left: 2px; }
+.tile .d { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } .hero-num .v { font-size: 56px; } .hero { padding: 28px 20px; } }
+
+/* milestones */
+.ms-track { position: relative; height: 12px; border-radius: 6px; background: var(--accent-wash); margin: 44px 0 40px; }
+.ms-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--accent); }
+.ms-proj { position: absolute; top: 0; bottom: 0; border-radius: 0 6px 6px 0;
+  background: repeating-linear-gradient(135deg, var(--accent-wash) 0 4px, transparent 4px 8px); border: 1px dashed var(--accent); border-left: none; }
+.ms-pin { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--ink-2); }
+.ms-pin span { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; color: var(--ink-2); }
+.ms-pin .t { bottom: 26px; } .ms-pin .b { top: 26px; }
+.ms-pin.done { background: var(--accent); }
+.ms-pin.done .t { color: var(--ink); font-weight: 600; }
+.ms-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ms-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.ms-item .k { font-size: 12px; color: var(--ink-2); }
+.ms-item .x { font-size: 15px; font-weight: 600; margin-top: 2px; }
+@media (max-width: 760px) { .ms-list { grid-template-columns: 1fr; } }
+
+/* charts */
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; overflow: visible; }
+.axis-t { font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.lbl { font-size: 12px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.lbl-2 { font-size: 11px; fill: var(--ink-2); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
+.legend i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+.legend i.ln { width: 14px; height: 2px; border-radius: 1px; }
+.legend i.bx { width: 10px; height: 10px; border-radius: 2px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.two .card { margin-top: 20px; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.hm-wrap { overflow-x: auto; padding-bottom: 4px; }
+.hm-legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-2); }
+.hm-legend b { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+.hm-cell:hover, .hm-cell:focus { stroke: var(--ink); stroke-width: 1.5; outline: none; }
+.hit:hover + .mark, .mark.on { opacity: 0.8; }
+.insights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.insight { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; font-size: 13px; }
+.insight b { display: block; font-size: 15px; font-weight: 650; }
+@media (max-width: 760px) { .insights { grid-template-columns: 1fr; } }
+
+/* books */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.book { border: 1px solid var(--border); border-radius: 12px; padding: 14px 14px 12px; position: relative; overflow: hidden; }
+.book::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--cat-book); }
+.book .ttl { font-size: 14px; font-weight: 600; line-height: 1.45; }
+.book .meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+.book .hrs { font-size: 20px; font-weight: 650; color: var(--ink); }
+.book .bar { height: 4px; border-radius: 2px; background: var(--accent-wash); margin-top: 8px; }
+.book .bar div { height: 100%; border-radius: 2px; background: var(--cat-book); }
+
+/* table */
+details { margin-top: 16px; font-size: 13px; }
+summary { cursor: pointer; color: var(--ink-2); }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+td.n, th.n { text-align: right; }
+
+/* tooltip */
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 12px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.14); opacity: 0; transition: opacity .08s; min-width: 120px; }
+#tip .h { color: var(--ink-2); margin-bottom: 4px; }
+#tip .r { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+#tip .r span:first-child { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+#tip .r i { width: 12px; height: 2px; border-radius: 1px; display: inline-block; }
+#tip .r b { font-weight: 650; font-variant-numeric: tabular-nums; }
+footer { margin-top: 32px; font-size: 12px; color: var(--ink-2); text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 style="font-size:22px;margin-top:4px" id="title"></h1>
+    <div class="hero-num"><span class="v" id="heroV"></span><span class="u">時間</span></div>
+    <p class="hero-lead" id="heroLead"></p>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>次のマイルストーン</h2><p class="sub" id="msSub"></p></div></div>
+    <div class="ms-track" id="msTrack"></div>
+    <div class="ms-list" id="msList"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2 id="cumTitle"></h2><p class="sub" id="cumSub"></p></div>
+      <div class="legend" id="cumLegend"></div>
+    </div>
+    <div class="chart" id="cum"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>毎日の積み重ね</h2><p class="sub" id="hmSub"></p></div>
+      <div class="hm-legend">少<b style="background:var(--h0)"></b><b style="background:var(--h1)"></b><b style="background:var(--h2)"></b><b style="background:var(--h3)"></b><b style="background:var(--h4)"></b><b style="background:var(--h5)"></b>多</div>
+    </div>
+    <div class="hm-wrap"><div class="chart" id="hm"></div></div>
+    <div class="insights" id="hmIns"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>月別の勉強時間</h2><p class="sub" id="monthSub"></p></div>
+      <div class="legend"><span><i class="bx" style="background:var(--accent)"></i><span id="monthLgCur"></span></span><span id="monthLgPrevWrap"><i class="bx" style="background:var(--past)"></i><span id="monthLgPrev"></span></span></div>
+    </div>
+    <div class="chart" id="month"></div>
+    <details><summary>表で見る</summary><table id="monthTbl"></table></details>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>何に時間を使ったか</h2><p class="sub">テーマ別の合計時間(上位12件 + その他)</p></div>
+      <div class="legend"><span><i class="bx" style="background:var(--cat-book)"></i>書籍・雑誌</span><span><i class="bx" style="background:var(--cat-exam)"></i>昇格試験</span><span><i class="bx" style="background:var(--cat-tech)"></i>技術・ツール</span></div>
+    </div>
+    <div class="chart" id="topics"></div>
+    <details><summary>全テーマを表で見る</summary><table id="topicTbl"></table></details>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <div class="card-head"><div><h2>時間帯</h2><p class="sub">開始時刻ごとの合計時間</p></div></div>
+      <div class="chart" id="hour"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>曜日</h2><p class="sub">曜日ごとの合計時間</p></div></div>
+      <div class="chart" id="wday"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><div><h2>読んだ本・講座</h2><p class="sub" id="shelfSub"></p></div></div>
+    <div class="shelf" id="shelf"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(() => {
+const D = JSON.parse(document.getElementById('data').textContent);
+const Y = D.year;
+const NS = 'http://www.w3.org/2000/svg';
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, d = 1) => v.toLocaleString('ja-JP', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtH = v => (Math.round(v * 10) / 10).toLocaleString('ja-JP') ;
+function s(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function h(tag, attrs = {}, text, parent) {
+  const e = document.createElement(tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, str, cls, anchor = 'start', extra = {}) {
+  const t = s('text', { x, y, class: cls, 'text-anchor': anchor, ...extra }, parent);
+  t.textContent = str; return t;
+}
+// rounded-top bar path (square at baseline)
+function barPath(x, y, w, hgt, r = 4) {
+  if (hgt <= 0) return '';
+  r = Math.min(r, w / 2, hgt);
+  return `M${x},${y + hgt}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hgt}Z`;
+}
+function hbarPath(x, y, w, hgt, r = 4) {
+  if (w <= 0) return '';
+  r = Math.min(r, hgt / 2, w);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hgt - r}Q${x + w},${y + hgt} ${x + w - r},${y + hgt}H${x}Z`;
+}
+function niceMax(v, step) { return Math.ceil(v / step) * step; }
+
+// ---------- tooltip ----------
+const tip = document.getElementById('tip');
+function showTip(ev, head, rows) {
+  tip.replaceChildren();
+  h('div', { class: 'h' }, head, tip);
+  for (const [label, val, color] of rows) {
+    const r = h('div', { class: 'r' }, null, tip);
+    const a = h('span', {}, null, r);
+    if (color) { const i = h('i', {}, null, a); i.style.background = color; }
+    a.appendChild(document.createTextNode(label));
+    h('b', {}, val, r);
+  }
+  let x, y;
+  if (ev.clientX != null && ev.type !== 'focus') { x = ev.clientX; y = ev.clientY; }
+  else { const b = ev.target.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top; }
+  tip.style.opacity = 1;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let lx = x + 14, ly = y - th - 10;
+  if (lx + tw > innerWidth - 8) lx = x - tw - 14;
+  if (ly < 8) ly = y + 16;
+  tip.style.left = lx + 'px'; tip.style.top = ly + 'px';
+}
+function hideTip() { tip.style.opacity = 0; }
+function bindTip(el, head, rows) {
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('aria-label', head + ' ' + rows.map(r => r[0] + ' ' + r[1]).join(' '));
+  el.addEventListener('pointermove', e => showTip(e, head, rows));
+  el.addEventListener('focus', e => showTip(e, head, rows));
+  el.addEventListener('pointerleave', hideTip);
+  el.addEventListener('blur', hideTip);
+}
+
+// ---------- derived stats ----------
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const start = new Date(Y, 0, 1);
+const lastDate = new Date(D.last_date + 'T00:00:00');
+const days = [];
+for (let d = new Date(start); d <= lastDate; d.setDate(d.getDate() + 1)) days.push({ key: dayKey(d), date: new Date(d), h: D.daily[dayKey(d)] || 0 });
+const total = D.cum[Y][D.cum[Y].length - 1];
+const elapsed = days.length;
+const active = days.filter(d => d.h > 0).length;
+let longest = 0, longestEnd = null, run = 0;
+for (const d of days) { if (d.h > 0) { run++; if (run > longest) { longest = run; longestEnd = d.date; } } else run = 0; }
+let current = 0;
+for (let i = days.length - 1; i >= 0 && days[i].h > 0; i--) current++;
+const yearLen = (Y % 4 === 0) ? 366 : 365;
+const remainDays = yearLen - elapsed;
+const proj = remainDays > 0 ? total / elapsed * yearLen : total;
+const prevArr = D.cum[Y - 1];
+const prevSame = prevArr ? prevArr[elapsed - 1] : null;
+const growth = prevSame ? (total / prevSame - 1) * 100 : null;
+const prevTotal = prevArr ? prevArr[prevArr.length - 1] : null;
+const bestYear = Object.entries(D.cum).filter(([y]) => +y !== Y).map(([y, a]) => [+y, a[a.length - 1]]).sort((a, b) => b[1] - a[1])[0] || null;
+const last30 = days.slice(-30).reduce((a, d) => a + d.h, 0);
+const bestDay = days.reduce((a, d) => d.h > a.h ? d : a, days[0]);
+const mdFmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
+const jpDate = d => `${d.getMonth() + 1}月${d.getDate()}日`;
+const weeks = {};
+for (const d of days) { const m = new Date(d.date); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); const k = dayKey(m); weeks[k] = (weeks[k] || 0) + d.h; }
+const bestWeek = Object.entries(weeks).sort((a, b) => b[1] - a[1])[0];
+const bestMonthIdx = D.month.indexOf(Math.max(...D.month));
+
+// ---------- headings ----------
+document.title = `${Y}年 勉強記録 — CalMet`;
+document.getElementById('eyebrow').textContent = `CALMET · ${Y} STUDY LOG`;
+document.getElementById('title').textContent = `${Y}年の勉強記録`;
+const nYears = Object.keys(D.cum).length;
+document.getElementById('cumTitle').textContent = nYears > 1 ? `累積時間 — 過去${nYears}年の比較` : '累積時間';
+const rank = Object.values(D.cum).filter(a => (a[elapsed - 1] ?? a[a.length - 1]) > total).length + 1;
+document.getElementById('cumSub').textContent = `各年の1月1日からの積み上げ。` +
+  (nYears > 1 ? `${Y}年は${jpDate(lastDate)}時点で${nYears}年中${rank === 1 ? 'いちばん' : rank + '番目の'}ペースです` : '');
+document.getElementById('monthSub').textContent = prevArr ? `${Y}年と${Y - 1}年の比較` : `${Y}年`;
+document.getElementById('monthLgPrev').textContent = `${Y - 1}年`;
+document.getElementById('monthLgCur').textContent = `${Y}年`;
+if (!prevArr) document.getElementById('monthLgPrevWrap').hidden = true;
+
+// ---------- hero ----------
+document.getElementById('heroV').textContent = fmt(total, 1);
+const lead = document.getElementById('heroLead');
+lead.append(`1月1日から${jpDate(lastDate)}までの${elapsed}日間で、${D.sessions}回の学習を記録しました。`);
+if (growth != null) {
+  lead.append(remainDays > 0 ? '昨年の同じ時期と比べて ' : '前年と比べて ');
+  h('span', { class: growth >= 0 ? 'delta-up' : '' }, `${growth >= 0 ? '▲' : '▼'} ${fmt(Math.abs(growth), 1)}%`, lead);
+  lead.append(' 。');
+}
+if (remainDays > 0) {
+  lead.append('このペースが続けば、年末には ');
+  h('strong', {}, `約${Math.round(proj)}時間`, lead);
+  lead.append(' に届きます。');
+}
+
+const tiles = [
+  ['記録した日', `${active}`, '日', `${elapsed}日中 · 実施率 ${Math.round(active / elapsed * 100)}%`],
+  ['最長連続記録', `${longest}`, '日', longest ? `${mdFmt(new Date(longestEnd.getTime() - (longest - 1) * 864e5))} 〜 ${mdFmt(longestEnd)}` : '—'],
+  ['1日あたり', fmt(total / elapsed, 2), '時間', `記録日だけなら ${fmt(total / Math.max(active, 1), 2)} 時間`],
+  ['直近30日', fmt(last30, 1), '時間', `${mdFmt(lastDate)}まで ${current}日連続`],
+];
+const tl = document.getElementById('tiles');
+for (const [l, v, u, d] of tiles) {
+  const t = h('div', { class: 'tile' }, null, tl);
+  h('div', { class: 'l' }, l, t);
+  const val = h('div', { class: 'val' }, v, t); h('small', {}, u, val);
+  h('div', { class: 'd' }, d, t);
+}
+
+// ---------- milestones ----------
+const milestones = [];
+const floor100 = Math.floor(total / 100) * 100;
+if (floor100 > 0) milestones.push({ v: floor100, name: `${floor100}時間` });
+milestones.push({ v: floor100 + 100, name: `${floor100 + 100}時間` });
+if (prevTotal) milestones.push({ v: prevTotal, name: `${Y - 1}年の合計` });
+if (bestYear && bestYear[0] !== Y - 1) milestones.push({ v: bestYear[1], name: `自己ベスト(${bestYear[0]}年)` });
+milestones.sort((a, b) => a.v - b.v);
+const msMax = niceMax(Math.max(proj, ...milestones.map(m => m.v)) * 1.04, 100);
+const track = document.getElementById('msTrack');
+const pct = v => Math.min(100, v / msMax * 100) + '%';
+h('div', { class: 'ms-fill', style: `width:${pct(total)}` }, null, track);
+if (proj > total) h('div', { class: 'ms-proj', style: `left:${pct(total)};width:calc(${pct(proj)} - ${pct(total)})` }, null, track);
+milestones.forEach((m, i) => {
+  const p = h('div', { class: 'ms-pin' + (total >= m.v ? ' done' : ''), style: `left:${pct(m.v)}` }, null, track);
+  h('span', { class: i % 2 === 0 ? 't' : 'b' }, (total >= m.v ? '✓ ' : '') + m.name, p);
+});
+document.getElementById('msSub').textContent = `実線が現在の${fmt(total, 1)}時間` + (proj > total ? `、斜線部が年末までの予測(約${Math.round(proj)}時間)` : '');
+const pace = rem => remainDays <= 0 ? '' : (rem / remainDays < 1 ? ` · 1日 ${fmt(rem / remainDays * 60, 0)} 分ペース` : ` · 1日 ${fmt(rem / remainDays, 1)} 時間ペース`);
+const nextItems = milestones.map(m => {
+  const rem = m.v - total;
+  const label = m.name.endsWith('時間') ? `${m.name}まで` : `${m.name} ${fmtH(m.v)}時間を超えるまで`;
+  return [label, rem > 0 ? (remainDays > 0 ? `あと ${fmt(rem, 1)} 時間${pace(rem)}` : `あと ${fmt(rem, 1)} 時間届かず`) : '達成 🎉', rem];
+});
+// show what is still ahead first, then the most recent achievement
+const ahead = nextItems.filter(x => x[2] > 0), done = nextItems.filter(x => x[2] <= 0);
+const shown = [...done.slice(Math.max(0, done.length - Math.max(0, 3 - ahead.length))), ...ahead].slice(0, 3);
+const msl = document.getElementById('msList');
+for (const [k, x] of shown) { const it = h('div', { class: 'ms-item' }, null, msl); h('div', { class: 'k' }, k, it); h('div', { class: 'x' }, x, it); }
+
+// ---------- renderers ----------
+const monthStarts = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+
+function renderCum() {
+  const box = document.getElementById('cum'); box.replaceChildren();
+  const W = box.clientWidth, H = 320, m = { l: 40, r: 64, t: 10, b: 26 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const svg = s('svg', { width: W, height: H, role: 'img', 'aria-label': '年ごとの累積勉強時間の推移' }, box);
+  const yMax = niceMax(Math.max(...Object.values(D.cum).map(a => a[a.length - 1])), 100);
+  const x = i => m.l + i / 365 * iw, y = v => m.t + ih - v / yMax * ih;
+  for (let v = 0; v <= yMax; v += 100) {
+    s('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: v === 0 ? css('--axis') : css('--grid'), 'stroke-width': 1 }, svg);
+    txt(svg, m.l - 8, y(v) + 4, v.toLocaleString(), 'axis-t', 'end');
+  }
+  monthStarts.forEach((d, i) => txt(svg, x(d + 15), H - 6, `${i + 1}月`, 'axis-t', 'middle'));
+  const years = Object.keys(D.cum).map(Number).sort();
+  const colorOf = yr => yr === Y ? css('--accent') : (yr === Y - 1 ? css('--past-strong') : css('--past'));
+  const lg = document.getElementById('cumLegend'); lg.replaceChildren();
+  for (const yr of [...years].reverse()) { const sp = h('span', {}, null, lg); const i = h('i', { class: 'ln' }, null, sp); i.style.background = colorOf(yr); sp.append(`${yr}年`); }
+  // area for current year
+  const cur = D.cum[Y];
+  s('path', { d: `M${x(0)},${y(0)}` + cur.map((v, i) => `L${x(i)},${y(v)}`).join('') + `L${x(cur.length - 1)},${y(0)}Z`, fill: css('--accent-wash') }, svg);
+  for (const yr of years) {
+    const a = D.cum[yr];
+    s('path', { d: a.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(''), fill: 'none', stroke: colorOf(yr), 'stroke-width': yr === Y ? 2.5 : 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+  }
+  // end labels (selective: current + best + prev)
+  const ends = years.map(yr => ({ yr, v: D.cum[yr][D.cum[yr].length - 1], i: D.cum[yr].length - 1 }));
+  const curEnd = ends.find(e => e.yr === Y);
+  s('circle', { cx: x(curEnd.i), cy: y(curEnd.v), r: 5, fill: css('--accent'), stroke: css('--surface'), 'stroke-width': 2 }, svg);
+  txt(svg, x(curEnd.i) - 8, y(curEnd.v) - 12, `${Y}年 ${fmt(curEnd.v, 1)}h`, 'lbl', 'end', { 'font-weight': 650 });
+  // right-edge labels for past years, sorted & de-collided
+  const past = ends.filter(e => e.yr !== Y).sort((a, b) => b.v - a.v);
+  let lastY = -Infinity;
+  for (const e of past) { let ly = Math.max(y(e.v) + 4, lastY + 14); lastY = ly; txt(svg, m.l + iw + 6, ly, `${e.yr} ${Math.round(e.v)}h`, 'lbl-2'); }
+  // crosshair
+  const cross = s('line', { y1: m.t, y2: m.t + ih, stroke: css('--axis'), 'stroke-width': 1, opacity: 0 }, svg);
+  const hit = s('rect', { x: m.l, y: m.t, width: iw, height: ih, fill: 'transparent' }, svg);
+  hit.addEventListener('pointermove', ev => {
+    const r = svg.getBoundingClientRect();
+    const i = Math.max(0, Math.min(365, Math.round((ev.clientX - r.left - m.l) / iw * 365)));
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', 1);
+    const dd = new Date(Y, 0, 1 + i);
+    const rows = [...years].reverse().filter(yr => D.cum[yr][i] != null).map(yr => [`${yr}年`, fmt(D.cum[yr][i], 1) + ' h', colorOf(yr)]);
+    showTip(ev, `${dd.getMonth() + 1}月${dd.getDate()}日 時点`, rows);
+  });
+  hit.addEventListener('pointerleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
+}
+
+function renderHeatmap() {
+  const box = document.getElementById('hm'); box.replaceChildren();
+  const avail = document.querySelector('.hm-wrap').clientWidth;
+  const first = new Date(Y, 0, 1); const off = (first.getDay() + 6) % 7; // Monday-first
+  const nWeeks = Math.ceil((off + yearLen) / 7);
+  const lw = 22, top = 18;
+  const cell = Math.max(10, Math.min(16, Math.floor((avail - lw) / nWeeks) - 3)), gap = 3, st = cell + gap;
+  const W = lw + nWeeks * st, H = top + 7 * st;
+  const svg = s('svg', { width: W, height: H, role: 'img', 'aria-label': '日ごとの勉強時間カレンダー' }, box);
+  ['月', '', '水', '', '金', '', '日'].forEach((l, i) => l && txt(svg, 0, top + i * st + cell - 2, l, 'axis-t'));
+  const lv = v => v <= 0 ? 0 : v < 0.75 ? 1 : v < 1.25 ? 2 : v < 2 ? 3 : v < 3 ? 4 : 5;
+  const wdN = ['日', '月', '火', '水', '木', '金', '土'];
+  let lastMonth = -1;
+  for (let i = 0; i < yearLen; i++) {
+    const d = new Date(Y, 0, 1 + i); const idx = off + i; const col = Math.floor(idx / 7), row = idx % 7;
+    if (d.getMonth() !== lastMonth && row <= 0 + 6) { if (d.getDate() <= 7) { txt(svg, lw + col * st, 11, `${d.getMonth() + 1}月`, 'axis-t'); lastMonth = d.getMonth(); } }
+    const k = dayKey(d); const v = D.daily[k] || 0; const future = d > lastDate;
+    const r = s('rect', { x: lw + col * st, y: top + row * st, width: cell, height: cell, rx: 2.5, class: 'hm-cell',
+      fill: future ? 'none' : css(`--h${lv(v)}`), stroke: future ? css('--grid') : 'none', 'stroke-width': 1 }, svg);
+    const head = `${d.getMonth() + 1}月${d.getDate()}日(${wdN[d.getDay()]})`;
+    bindTip(r, head, [[future ? 'これから' : '勉強時間', future ? '—' : (v ? fmt(v, 1) + ' 時間' : '記録なし')]]);
+  }
+  document.getElementById('hmSub').textContent = `${elapsed}日のうち${active}日に記録 — マスが埋まるほど習慣が育っています`;
+  const ins = document.getElementById('hmIns'); ins.replaceChildren();
+  const items = [
+    ['いちばん積み上げた日', `${bestDay.date.getMonth() + 1}月${bestDay.date.getDate()}日 · ${fmt(bestDay.h, 1)}時間`],
+    ['いちばん積み上げた週', `${bestWeek[0].slice(5).replace('-', '/')}〜の週 · ${fmt(bestWeek[1], 1)}時間`],
+    ['いちばん積み上げた月', `${bestMonthIdx + 1}月 · ${fmt(D.month[bestMonthIdx], 1)}時間`],
+  ];
+  for (const [k, v] of items) { const e = h('div', { class: 'insight' }, null, ins); h('span', { class: 'muted' }, k, e); h('b', {}, v, e); }
+}
+
+function columns(boxId, labels, series, opts = {}) {
+  const box = document.getElementById(boxId); box.replaceChildren();
+  const W = box.clientWidth, H = opts.h || 240, m = { l: 34, r: 8, t: 22, b: 26 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const svg = s('svg', { width: W, height: H, role: 'img', 'aria-label': opts.aria || '' }, box);
+  const vmax = Math.max(...series.flatMap(sr => sr.values));
+  const step = opts.step || 20; const yMax = niceMax(vmax, step);
+  const y = v => m.t + ih - v / yMax * ih;
+  for (let v = 0; v <= yMax; v += step) {
+    s('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: v === 0 ? css('--axis') : css('--grid') }, svg);
+    txt(svg, m.l - 6, y(v) + 4, v, 'axis-t', 'end');
+  }
+  const band = iw / labels.length; const n = series.length;
+  const bw = Math.min(opts.maxW || 24, (band * 0.72 - (n - 1) * 2) / n);
+  labels.forEach((lab, i) => {
+    const gx = m.l + i * band + (band - (bw * n + (n - 1) * 2)) / 2;
+    if (opts.tick ? opts.tick(i) : true) txt(svg, m.l + i * band + band / 2, H - 6, lab, 'axis-t', 'middle');
+    // series drawn back-to-front so current year sits right
+    series.forEach((sr, j) => {
+      const v = sr.values[i]; const bx = gx + j * (bw + 2);
+      if (v > 0) s('path', { d: barPath(bx, y(v), bw, y(0) - y(v)), fill: sr.color, class: 'mark' }, svg);
+    });
+    if (opts.labelIdx && opts.labelIdx.includes(i)) {
+      const sr = series[series.length - 1]; const v = sr.values[i];
+      txt(svg, gx + (n - 1) * (bw + 2) + bw / 2, y(v) - 6, fmtH(v), 'lbl', 'middle', { 'font-weight': 600 });
+    }
+    const hit = s('rect', { x: m.l + i * band, y: m.t, width: band, height: ih, fill: 'transparent' }, svg);
+    bindTip(hit, opts.head ? opts.head(i) : lab, series.map(sr => [sr.name, sr.values[i] ? fmt(sr.values[i], 1) + ' 時間' : '—', sr.color]));
+  });
+}
+
+function renderMonth() {
+  const labels = Array.from({ length: 12 }, (_, i) => `${i + 1}月`);
+  const cur = D.month.map((v, i) => i <= lastDate.getMonth() ? v : 0);
+  const series = [{ name: `${Y}年`, values: cur, color: css('--accent') }];
+  if (prevArr) series.unshift({ name: `${Y - 1}年`, values: D.month_prev, color: css('--past') });
+  columns('month', labels, series, { aria: '月別勉強時間', step: 10, h: 260, labelIdx: [...new Set([bestMonthIdx, lastDate.getMonth()])] });
+}
+
+function catOf(name) { if (name.startsWith('『') || name.startsWith('Udemy')) return 'book'; if (name.includes('試験')) return 'exam'; return 'tech'; }
+const catColor = c => css({ book: '--cat-book', exam: '--cat-exam', tech: '--cat-tech' }[c]);
+const catName = { book: '書籍・雑誌', exam: '昇格試験', tech: '技術・ツール' };
+
+function renderTopics() {
+  const box = document.getElementById('topics'); box.replaceChildren();
+  const top = D.topics.slice(0, 12);
+  const rest = D.topics.slice(12);
+  const rows = top.map(t => ({ ...t, cat: catOf(t.name) }));
+  if (rest.length) rows.push({ name: `その他 ${rest.length}件`, hours: rest.reduce((a, t) => a + t.hours, 0), sessions: rest.reduce((a, t) => a + t.sessions, 0), cat: null });
+  const W = box.clientWidth, rh = 30, labW = Math.min(300, W * 0.42), m = { t: 4, r: 70 };
+  const H = m.t + rows.length * rh;
+  const svg = s('svg', { width: W, height: H, role: 'img', 'aria-label': 'テーマ別の勉強時間' }, box);
+  const iw = W - labW - m.r; const max = rows[0].hours;
+  s('line', { x1: labW, x2: labW, y1: 0, y2: H, stroke: css('--axis') }, svg);
+  rows.forEach((r, i) => {
+    const yy = m.t + i * rh; const bh = 18; const by = yy + (rh - bh) / 2;
+    let nm = r.name; const maxCh = Math.floor(labW / 13);
+    const t = txt(svg, labW - 10, by + 13, nm.length > maxCh ? nm.slice(0, maxCh - 1) + '…' : nm, r.cat ? 'lbl' : 'lbl-2', 'end');
+    const w = r.hours / max * iw;
+    s('path', { d: hbarPath(labW, by, w, bh), fill: r.cat ? catColor(r.cat) : css('--past') }, svg);
+    txt(svg, labW + w + 6, by + 13, fmt(r.hours, 1) + 'h', 'lbl', 'start', { 'font-weight': 600 });
+    const hit = s('rect', { x: 0, y: yy, width: W, height: rh, fill: 'transparent' }, svg);
+    bindTip(hit, r.name, [['合計', fmt(r.hours, 1) + ' 時間', r.cat ? catColor(r.cat) : css('--past')], ['回数', r.sessions + ' 回'], ['構成比', fmt(r.hours / total * 100, 1) + '%']]);
+  });
+}
+
+function renderRhythm() {
+  const hours = D.hour; const peak = hours.indexOf(Math.max(...hours));
+  columns('hour', hours.map((_, i) => String(i)), [{ name: '勉強時間', values: hours, color: css('--accent') }],
+    { aria: '時間帯別の勉強時間', step: 25, h: 220, maxW: 14, tick: i => i % 3 === 0, head: i => `${i}時台に開始`, labelIdx: [peak, 12] });
+  const wn = ['月', '火', '水', '木', '金', '土', '日'];
+  const wv = D.weekday; const wp = wv.indexOf(Math.max(...wv));
+  columns('wday', wn, [{ name: '勉強時間', values: wv, color: css('--accent') }],
+    { aria: '曜日別の勉強時間', step: 20, h: 220, head: i => `${wn[i]}曜日`, labelIdx: [wp] });
+}
+
+// ---------- static pieces ----------
+function renderTables() {
+  const mt = document.getElementById('monthTbl'); mt.replaceChildren();
+  const hr = h('tr', {}, null, mt); ['月', `${Y}年`, `${Y - 1}年`, '差'].forEach((c, i) => h('th', { class: i ? 'n' : '' }, c, hr));
+  for (let i = 0; i < 12; i++) {
+    const cur = i <= lastDate.getMonth() ? D.month[i] : null;
+    const r = h('tr', {}, null, mt);
+    h('td', {}, `${i + 1}月`, r); h('td', { class: 'n' }, cur == null ? '—' : fmt(cur, 2), r);
+    h('td', { class: 'n' }, fmt(D.month_prev[i], 2), r);
+    h('td', { class: 'n' }, cur == null ? '—' : (cur - D.month_prev[i] >= 0 ? '+' : '') + fmt(cur - D.month_prev[i], 2), r);
+  }
+  const tt = document.getElementById('topicTbl'); tt.replaceChildren();
+  const th = h('tr', {}, null, tt); ['テーマ', '分類', '時間', '回数', '期間'].forEach((c, i) => h('th', { class: i >= 2 && i <= 3 ? 'n' : '' }, c, th));
+  for (const t of D.topics) {
+    const r = h('tr', {}, null, tt);
+    h('td', {}, t.name, r); h('td', {}, catName[catOf(t.name)], r);
+    h('td', { class: 'n' }, fmt(t.hours, 2), r); h('td', { class: 'n' }, t.sessions, r);
+    h('td', {}, `${t.first.slice(5).replace('-', '/')} – ${t.last.slice(5).replace('-', '/')}`, r);
+  }
+}
+
+function renderShelf() {
+  const books = D.topics.filter(t => catOf(t.name) === 'book');
+  const sh = document.getElementById('shelf'); sh.replaceChildren();
+  if (!books.length) { sh.closest('.card').hidden = true; return; }
+  const max = books[0].hours;
+  const bh = books.reduce((a, b) => a + b.hours, 0);
+  document.getElementById('shelfSub').textContent = `${books.length}冊・講座に合計${fmt(bh, 1)}時間。読み進めた本が、そのまま今年の財産です`;
+  for (const b of books) {
+    const c = h('div', { class: 'book' }, null, sh);
+    h('div', { class: 'ttl' }, b.name, c);
+    const meta = h('div', { class: 'meta' }, null, c);
+    h('span', {}, `${b.first.slice(5).replace('-', '/')} – ${b.last.slice(5).replace('-', '/')} · ${b.sessions}回`, meta);
+    const hv = h('span', {}, null, meta); h('span', { class: 'hrs' }, fmtH(b.hours), hv); hv.append(' h');
+    const bar = h('div', { class: 'bar' }, null, c); const f = h('div', {}, null, bar); f.style.width = (b.hours / max * 100) + '%';
+  }
+}
+
+document.getElementById('foot').textContent = `CalMet · データは ${D.last_date} までの記録(${D.sessions}件)から生成`;
+
+function renderAll() { renderCum(); renderHeatmap(); renderMonth(); renderTopics(); renderRhythm(); }
+renderTables(); renderShelf(); renderAll();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderAll, 120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll);
+})();
+</script>
+</body>
+</html>
