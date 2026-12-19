@@ -15,6 +15,7 @@ Build and Run
     - `python src/calmet.py list`
     - `python src/calmet.py fetch calendar@group.calendar.google.com 2019`
     - `python src/calmet.py metrics 2019`
+    - `python src/calmet.py report 2019`
 
 
 Fetch event data and Get metrics
@@ -48,6 +49,15 @@ $ python src/calmet.py metrics --type=month 2019
 09      41.5
 total   339.5
 ```
+
+### 4. Generate HTML report
+
+```
+$ python src/calmet.py report 2019
+Wrote calmet-2019.html (... events, ... hours, until 2019-12-31)
+```
+
+Open the generated HTML file in a browser to see charts of the records.
 
 
 License

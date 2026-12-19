@@ -177,3 +177,23 @@ class CalMetDB:
             f'SELECT name, SUM(minutes)/60.0 FROM events_{year} GROUP BY name')
 
         return cursor.fetchall()
+
+    def get_event_years(self):
+        cursor = self.connection.cursor()
+        cursor.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'events_%'")
+
+        years = []
+        for (name,) in cursor.fetchall():
+            suffix = name[len('events_'):]
+            if suffix.isdigit():
+                years.append(int(suffix))
+
+        return sorted(years)
+
+    def get_events(self, year):
+        cursor = self.connection.cursor()
+        cursor.execute(
+            f'SELECT name, start, minutes FROM events_{year} ORDER BY start')
+
+        return cursor.fetchall()
