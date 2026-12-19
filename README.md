@@ -16,6 +16,7 @@ Build and Run
     - `python src/calmet.py fetch calendar@group.calendar.google.com 2019`
     - `python src/calmet.py metrics 2019`
     - `python src/calmet.py report 2019`
+    - `python src/calmet.py lint 2019`
 
 
 Fetch event data and Get metrics
@@ -58,6 +59,15 @@ Wrote calmet-2019.html (... events, ... hours, until 2019-12-31)
 ```
 
 Open the generated HTML file in a browser to see charts of the records.
+
+### 5. Find event names with leading or trailing spaces
+
+```
+$ python src/calmet.py lint 2019
+2019-01-05T09:00:00+09:00	" Reading"
+2019-02-10T20:00:00+09:00	"Study "
+total	2
+```
 
 
 License

@@ -197,3 +197,10 @@ class CalMetDB:
             f'SELECT name, start, minutes FROM events_{year} ORDER BY start')
 
         return cursor.fetchall()
+
+    def get_start_and_names(self, year):
+        cursor = self.connection.cursor()
+        cursor.execute(
+            f'SELECT start, name FROM events_{year} ORDER BY start')
+
+        return cursor.fetchall()

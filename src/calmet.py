@@ -11,6 +11,7 @@ from list_cmd import list_cmd
 from metrics_cmd import metrics_cmd
 from fetch_cmd import fetch_cmd
 from report_cmd import report_cmd
+from lint_cmd import lint_cmd
 from googleapiclient.discovery import build
 from google_auth_oauthlib.flow import InstalledAppFlow
 from google.auth.transport.requests import Request
@@ -44,6 +45,11 @@ def def_cmd():
     report.add_argument('-o', '--output', type=str, help='output file path (default: calmet-<year>.html)')
     report.add_argument('year', type=int, help='target year')
     report.set_defaults(func=report_cmd)
+
+    # lint
+    lint = subp.add_parser('lint', help='find event names with leading or trailing spaces')
+    lint.add_argument('year', type=int, help='target year')
+    lint.set_defaults(func=lint_cmd)
 
     args = p.parse_args()
 
