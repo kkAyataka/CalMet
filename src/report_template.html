@@ -22,6 +22,8 @@
   --cat-exam: #f47230;
   --cat-tech: #00b894;
   --good: #006c10;
+  --bad: #c5491a;
+  --goal: #f47230;
   --h0: #ecebe7; --h1: #b6d5f8; --h2: #6aabf1; --h3: #257de0; --h4: #1757ac; --h5: #0e3d7e;
   --hero-grad: linear-gradient(135deg, #eaf3fe 0%, #fdf1ea 100%);
 }
@@ -43,6 +45,8 @@
     --cat-exam: #e76624;
     --cat-tech: #00a888;
     --good: #53c556;
+    --bad: #f08a5d;
+    --goal: #e76624;
     --h0: #262626; --h1: #0f4a96; --h2: #1b64be; --h3: #338ced; --h4: #6aabf1; --h5: #b6d5f8;
     --hero-grad: linear-gradient(135deg, #142235 0%, #2a1b13 100%);
   }
@@ -82,6 +86,18 @@ p { margin: 0; }
 .tile .val small { font-size: 14px; font-weight: 600; margin-left: 2px; }
 .tile .d { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
 @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } .hero-num .v { font-size: 56px; } .hero { padding: 28px 20px; } }
+
+/* goal */
+.goal-head { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.goal-ring { flex: none; }
+.goal-ring .pct { font-size: 26px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.goal-ring .cap { font-size: 11px; fill: var(--ink-2); }
+.goal-lead { flex: 1; min-width: 240px; font-size: 15px; }
+.goal-lead strong { font-weight: 650; }
+.goal-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+.goal-tiles .tile { border-radius: 12px; }
+.val.good { color: var(--good); } .val.bad { color: var(--bad); }
+@media (max-width: 760px) { .goal-tiles { grid-template-columns: 1fr; } }
 
 /* milestones */
 .ms-track { position: relative; height: 12px; border-radius: 6px; background: var(--accent-wash); margin: 44px 0 40px; }
@@ -159,6 +175,19 @@ footer { margin-top: 32px; font-size: 12px; color: var(--ink-2); text-align: cen
     <div class="hero-num"><span class="v" id="heroV"></span><span class="u">時間</span></div>
     <p class="hero-lead" id="heroLead"></p>
     <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="card" id="goalCard">
+    <div class="card-head">
+      <div><h2>目標の達成度</h2><p class="sub" id="goalSub"></p></div>
+    </div>
+    <div class="goal-head"><div class="goal-ring" id="goalRing"></div><p class="goal-lead" id="goalLead"></p></div>
+    <div class="goal-tiles" id="goalTiles"></div>
+    <div class="card-head" style="margin-top:24px;margin-bottom:8px">
+      <div><h2 style="font-size:15px">月ごとの1日平均</h2><p class="sub">その月の全日数(土日祝日を含む)で割った平均</p></div>
+      <div class="legend"><span><i class="bx" style="background:var(--accent)"></i>目標達成</span><span><i class="bx" style="background:var(--past-strong)"></i>未達</span><span><i class="ln" style="background:var(--goal)"></i>目標</span></div>
+    </div>
+    <div class="chart" id="goalMonth"></div>
   </section>
 
   <section class="card">
@@ -322,6 +351,22 @@ const weeks = {};
 for (const d of days) { const m = new Date(d.date); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); const k = dayKey(m); weeks[k] = (weeks[k] || 0) + d.h; }
 const bestWeek = Object.entries(weeks).sort((a, b) => b[1] - a[1])[0];
 const bestMonthIdx = D.month.indexOf(Math.max(...D.month));
+const G = D.goal;
+const goalYear = G * yearLen;
+const goalToDate = G * elapsed;
+const avg = total / elapsed;
+const goalRate = avg / G * 100;
+const goalDiff = total - goalToDate;
+const last30Days = Math.min(30, elapsed);
+const last30Rate = last30 / (G * last30Days) * 100;
+const goalRemain = goalYear - total;
+const goalPace = remainDays > 0 && goalRemain > 0 ? goalRemain / remainDays : null;
+const monthDays = Array(12).fill(0);
+for (const d of days) monthDays[d.date.getMonth()]++;
+const monthAvg = D.month.map((v, i) => monthDays[i] ? v / monthDays[i] : null);
+const monthsHit = monthAvg.filter(v => v != null && v >= G).length;
+const monthsDone = monthAvg.filter(v => v != null).length;
+const hmFmt = v => v < 1 ? `${fmt(v * 60, 0)}分` : `${fmt(v, 2)}時間`;
 
 // ---------- headings ----------
 document.title = `${Y}年 勉強記録 — CalMet`;
@@ -355,7 +400,7 @@ if (remainDays > 0) {
 const tiles = [
   ['記録した日', `${active}`, '日', `${elapsed}日中 · 実施率 ${Math.round(active / elapsed * 100)}%`],
   ['最長連続記録', `${longest}`, '日', longest ? `${mdFmt(new Date(longestEnd.getTime() - (longest - 1) * 864e5))} 〜 ${mdFmt(longestEnd)}` : '—'],
-  ['1日あたり', fmt(total / elapsed, 2), '時間', `記録日だけなら ${fmt(total / Math.max(active, 1), 2)} 時間`],
+  ['1日あたり', fmt(avg, 2), '時間', `目標 ${fmt(G, 1)} 時間 · 達成率 ${Math.round(goalRate)}%`],
   ['直近30日', fmt(last30, 1), '時間', `${mdFmt(lastDate)}まで ${current}日連続`],
 ];
 const tl = document.getElementById('tiles');
@@ -366,6 +411,35 @@ for (const [l, v, u, d] of tiles) {
   h('div', { class: 'd' }, d, t);
 }
 
+// ---------- goal ----------
+document.getElementById('goalSub').textContent = `目標: 全日(土日祝日を含む)平均で1日${fmt(G, 1)}時間 · 年間${fmt(goalYear, 1)}時間`;
+{
+  const gl = document.getElementById('goalLead');
+  gl.append(`${jpDate(lastDate)}までの1日平均は `);
+  h('strong', {}, `${fmt(avg, 2)}時間`, gl);
+  gl.append(`。目標ライン(${fmt(goalToDate, 1)}時間)に対して `);
+  h('span', { class: goalDiff >= 0 ? 'delta-up' : '' }, `${goalDiff >= 0 ? '+' : '−'}${fmt(Math.abs(goalDiff), 1)}時間`, gl);
+  gl.append(goalDiff >= 0 ? `、${fmt(goalDiff / G, 1)}日分の貯金があります。` : `、${fmt(-goalDiff / G, 1)}日分の遅れです。`);
+  if (remainDays > 0) {
+    if (goalPace == null) gl.append('年間目標はすでに達成しています 🎉');
+    else { gl.append('年間目標まで残り' + remainDays + '日を '); h('strong', {}, `1日${hmFmt(goalPace)}`, gl); gl.append(' ペースで届きます。'); }
+  } else {
+    gl.append(total >= goalYear ? '年間目標を達成しました 🎉' : `年間目標まであと${fmt(goalRemain, 1)}時間でした。`);
+  }
+  const gt = document.getElementById('goalTiles');
+  const items = [
+    ['目標との差(累積)', `${goalDiff >= 0 ? '+' : '−'}${fmt(Math.abs(goalDiff), 1)}`, '時間', `${elapsed}日 × ${fmt(G, 1)}時間 = ${fmt(goalToDate, 1)}時間に対して`, goalDiff >= 0],
+    ['直近30日の達成率', `${Math.round(last30Rate)}`, '%', `1日平均 ${fmt(last30 / last30Days, 2)}時間`, last30Rate >= 100],
+    ['目標を達成した月', `${monthsHit}`, `/ ${monthsDone}か月`, `月の1日平均が${fmt(G, 1)}時間以上`, monthsHit === monthsDone],
+  ];
+  for (const [l, v, u, d, ok] of items) {
+    const t = h('div', { class: 'tile' }, null, gt);
+    h('div', { class: 'l' }, l, t);
+    const val = h('div', { class: 'val ' + (ok ? 'good' : 'bad') }, v, t); h('small', {}, u, val);
+    h('div', { class: 'd' }, d, t);
+  }
+}
+
 // ---------- milestones ----------
 const milestones = [];
 const floor100 = Math.floor(total / 100) * 100;
@@ -373,6 +447,7 @@ if (floor100 > 0) milestones.push({ v: floor100, name: `${floor100}時間` });
 milestones.push({ v: floor100 + 100, name: `${floor100 + 100}時間` });
 if (prevTotal) milestones.push({ v: prevTotal, name: `${Y - 1}年の合計` });
 if (bestYear && bestYear[0] !== Y - 1) milestones.push({ v: bestYear[1], name: `自己ベスト(${bestYear[0]}年)` });
+milestones.push({ v: goalYear, name: '年間目標' });
 milestones.sort((a, b) => a.v - b.v);
 const msMax = niceMax(Math.max(proj, ...milestones.map(m => m.v)) * 1.04, 100);
 const track = document.getElementById('msTrack');
@@ -404,7 +479,7 @@ function renderCum() {
   const W = box.clientWidth, H = 320, m = { l: 40, r: 64, t: 10, b: 26 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const svg = s('svg', { width: W, height: H, role: 'img', 'aria-label': '年ごとの累積勉強時間の推移' }, box);
-  const yMax = niceMax(Math.max(...Object.values(D.cum).map(a => a[a.length - 1])), 100);
+  const yMax = niceMax(Math.max(goalYear, ...Object.values(D.cum).map(a => a[a.length - 1])), 100);
   const x = i => m.l + i / 365 * iw, y = v => m.t + ih - v / yMax * ih;
   for (let v = 0; v <= yMax; v += 100) {
     s('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: v === 0 ? css('--axis') : css('--grid'), 'stroke-width': 1 }, svg);
@@ -415,6 +490,8 @@ function renderCum() {
   const colorOf = yr => yr === Y ? css('--accent') : (yr === Y - 1 ? css('--past-strong') : css('--past'));
   const lg = document.getElementById('cumLegend'); lg.replaceChildren();
   for (const yr of [...years].reverse()) { const sp = h('span', {}, null, lg); const i = h('i', { class: 'ln' }, null, sp); i.style.background = colorOf(yr); sp.append(`${yr}年`); }
+  { const sp = h('span', {}, null, lg); const i = h('i', { class: 'ln' }, null, sp); i.style.background = css('--goal'); sp.append(`目標(1日${fmt(G, 1)}h)`); }
+  s('line', { x1: x(0), y1: y(0), x2: x(yearLen - 1), y2: y(goalYear), stroke: css('--goal'), 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, svg);
   // area for current year
   const cur = D.cum[Y];
   s('path', { d: `M${x(0)},${y(0)}` + cur.map((v, i) => `L${x(i)},${y(v)}`).join('') + `L${x(cur.length - 1)},${y(0)}Z`, fill: css('--accent-wash') }, svg);
@@ -440,6 +517,7 @@ function renderCum() {
     cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', 1);
     const dd = new Date(Y, 0, 1 + i);
     const rows = [...years].reverse().filter(yr => D.cum[yr][i] != null).map(yr => [`${yr}年`, fmt(D.cum[yr][i], 1) + ' h', colorOf(yr)]);
+    if (i < yearLen) rows.push(['目標', fmt(G * (i + 1), 1) + ' h', css('--goal')]);
     showTip(ev, `${dd.getMonth() + 1}月${dd.getDate()}日 時点`, rows);
   });
   hit.addEventListener('pointerleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
@@ -506,6 +584,48 @@ function columns(boxId, labels, series, opts = {}) {
     const hit = s('rect', { x: m.l + i * band, y: m.t, width: band, height: ih, fill: 'transparent' }, svg);
     bindTip(hit, opts.head ? opts.head(i) : lab, series.map(sr => [sr.name, sr.values[i] ? fmt(sr.values[i], 1) + ' 時間' : '—', sr.color]));
   });
+}
+
+function renderGoalRing() {
+  const box = document.getElementById('goalRing'); box.replaceChildren();
+  const S = 132, r = 54, c = 2 * Math.PI * r;
+  const svg = s('svg', { width: S, height: S, role: 'img', 'aria-label': `目標の達成率 ${Math.round(goalRate)}%` }, box);
+  s('circle', { cx: S / 2, cy: S / 2, r, fill: 'none', stroke: css('--accent-wash'), 'stroke-width': 12 }, svg);
+  const p = Math.min(goalRate, 100) / 100;
+  s('circle', { cx: S / 2, cy: S / 2, r, fill: 'none', stroke: goalRate >= 100 ? css('--good') : css('--accent'), 'stroke-width': 12,
+    'stroke-linecap': 'round', 'stroke-dasharray': `${c * p} ${c}`, transform: `rotate(-90 ${S / 2} ${S / 2})` }, svg);
+  txt(svg, S / 2, S / 2 + 6, `${Math.round(goalRate)}%`, 'pct', 'middle');
+  txt(svg, S / 2, S / 2 + 24, '達成率', 'cap', 'middle');
+}
+
+function renderGoalMonth() {
+  const box = document.getElementById('goalMonth'); box.replaceChildren();
+  const W = box.clientWidth, H = 220, m = { l: 34, r: 48, t: 22, b: 26 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const svg = s('svg', { width: W, height: H, role: 'img', 'aria-label': '月ごとの1日平均と目標' }, box);
+  const step = 0.5; const yMax = niceMax(Math.max(G * 1.2, ...monthAvg.filter(v => v != null)), step);
+  const y = v => m.t + ih - v / yMax * ih;
+  for (let v = 0; v <= yMax + 1e-9; v += step) {
+    s('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: v === 0 ? css('--axis') : css('--grid') }, svg);
+    txt(svg, m.l - 6, y(v) + 4, fmt(v, 1), 'axis-t', 'end');
+  }
+  const band = iw / 12, bw = Math.min(28, band * 0.6);
+  monthAvg.forEach((v, i) => {
+    const bx = m.l + i * band + (band - bw) / 2;
+    txt(svg, m.l + i * band + band / 2, H - 6, `${i + 1}月`, 'axis-t', 'middle');
+    if (v == null) return;
+    const ok = v >= G;
+    if (v > 0) s('path', { d: barPath(bx, y(v), bw, y(0) - y(v)), fill: ok ? css('--accent') : css('--past-strong') }, svg);
+    txt(svg, bx + bw / 2, y(v) - 6, `${Math.round(v / G * 100)}%`, 'lbl-2', 'middle');
+    const hit = s('rect', { x: m.l + i * band, y: m.t, width: band, height: ih, fill: 'transparent' }, svg);
+    bindTip(hit, `${i + 1}月` + (monthDays[i] < new Date(Y, i + 1, 0).getDate() ? `(${monthDays[i]}日まで)` : ''), [
+      ['1日平均', fmt(v, 2) + ' 時間', ok ? css('--accent') : css('--past-strong')],
+      ['達成率', Math.round(v / G * 100) + '%'],
+      ['目標との差', `${D.month[i] >= G * monthDays[i] ? '+' : '−'}${fmt(Math.abs(D.month[i] - G * monthDays[i]), 1)} 時間`],
+    ]);
+  });
+  s('line', { x1: m.l, x2: m.l + iw, y1: y(G), y2: y(G), stroke: css('--goal'), 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, svg);
+  txt(svg, m.l + iw + 6, y(G) + 4, `目標 ${fmt(G, 1)}h`, 'lbl-2', 'start', { fill: css('--goal') });
 }
 
 function renderMonth() {
@@ -593,7 +713,7 @@ function renderShelf() {
 
 document.getElementById('foot').textContent = `CalMet · データは ${D.last_date} までの記録(${D.sessions}件)から生成`;
 
-function renderAll() { renderCum(); renderHeatmap(); renderMonth(); renderTopics(); renderRhythm(); }
+function renderAll() { renderGoalRing(); renderGoalMonth(); renderCum(); renderHeatmap(); renderMonth(); renderTopics(); renderRhythm(); }
 renderTables(); renderShelf(); renderAll();
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderAll, 120); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll);

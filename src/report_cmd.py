@@ -38,7 +38,7 @@ def build_cumulative(events, year, end_date):
     return cumulative
 
 
-def build_report_data(db, year, today):
+def build_report_data(db, year, today, goal=1.5):
     years = [y for y in db.get_event_years() if y <= year]
     if year not in years:
         return None
@@ -47,12 +47,19 @@ def build_report_data(db, year, today):
     if len(events) == 0:
         return None
 
-    # end of the period: the last recorded day for the current/future year, Dec 31 for past years
-    last_event_date = datetime.date.fromisoformat(max(e[1] for e in events)[:10])
+    # end of the period: Dec 31 for past years, today for the current year
+    # (days without records count toward the daily average), the last recorded day for future years.
+    # every case stays within the target year.
     if year < today.year:
         end_date = datetime.date(year, 12, 31)
+    elif year == today.year:
+        end_date = today
+        # events scheduled after today are not done yet
+        events = [e for e in events if e[1][:10] <= end_date.isoformat()]
+        if len(events) == 0:
+            return None
     else:
-        end_date = last_event_date
+        end_date = datetime.date.fromisoformat(max(e[1] for e in events)[:10])
 
     cumulative = {}
     for y in years:
@@ -88,6 +95,7 @@ def build_report_data(db, year, today):
 
     return {
         'year': year,
+        'goal': goal,
         'cum': cumulative,
         'daily': {k: round(v, 2) for k, v in sorted(daily.items())},
         'month': [round(month.get(i, 0), 2) for i in range(1, 13)],
@@ -113,11 +121,15 @@ def render_html(data):
 def report_cmd(args):
     year = args.year
     output = args.output or f'calmet-{year}.html'
+    goal = args.goal
+    if goal <= 0:
+        print('--goal must be greater than 0.')
+        return
 
     db = calmet_db.CalMetDB()
     db.open()
 
-    data = build_report_data(db, year, datetime.date.today())
+    data = build_report_data(db, year, datetime.date.today(), goal)
 
     db.close()
 
@@ -129,4 +141,6 @@ def report_cmd(args):
         f.write(render_html(data))
 
     total = data['cum'][year][-1]
-    print(f'Wrote {output} ({data["sessions"]} events, {total:.1f} hours, until {data["last_date"]})')
+    days = (datetime.date.fromisoformat(data['last_date']) - datetime.date(year, 1, 1)).days + 1
+    rate = total / days / goal * 100
+    print(f'Wrote {output} ({data["sessions"]} events, {total:.1f} hours, until {data["last_date"]}, goal {rate:.0f}%)')
